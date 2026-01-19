@@ -20,6 +20,7 @@ end
 recommended = doc.css('a.button.is-link.is-primary / @href').first.content.split('/')[1]
 optional = doc.css('a.button.is-link.is-danger.is-outlined / @href').first.content.split('/')[1]
 
+meta = []
 builds = []
 
 doc.css('a.panel-block').each do |link|
@@ -28,10 +29,15 @@ doc.css('a.panel-block').each do |link|
   # Make the recommended build the first item
   if build['full'] == recommended
     build['name'] = build['name'] + ' (recommended)'
-    builds.unshift build
+    meta.unshift build
   end
 
-  builds << build unless !build['full']
+  meta << build unless !build['full']
 end
 
+meta.each do |m|
+  builds.push "#{m['full']}"
+end
+
+File.write('./meta.json', JSON.generate(meta))
 File.write('./builds.json', JSON.generate(builds))
